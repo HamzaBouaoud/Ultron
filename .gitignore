@@ -1,0 +1,11 @@
+.env
+.venv/
+node_modules/
+target/
+models/
+storage/
+__pycache__/
+*.wav
+tools/
+handoff_notes/
+Ultron_submission.zip

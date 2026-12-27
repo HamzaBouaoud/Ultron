@@ -1,0 +1,19 @@
+[
+  {
+    "id": "ultronOllama0001",
+    "name": "Ultron Ollama",
+    "type": "ollamaApi",
+    "data": {
+      "baseUrl": "http://127.0.0.1:11434"
+    }
+  },
+  {
+    "id": "ultronGroq000001",
+    "name": "Ultron Groq",
+    "type": "openAiApi",
+    "data": {
+      "url": "http://127.0.0.1:8765/groq",
+      "apiKey": "kept-in-env-file"
+    }
+  }
+]

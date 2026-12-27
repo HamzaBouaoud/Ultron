@@ -1,0 +1,12 @@
+{
+  "identifier": "main",
+  "description": "The window can call only this app's own commands. File dialogs open from Rust.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}
