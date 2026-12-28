@@ -112,7 +112,6 @@ It was built and tested on one laptop with an RTX 4050 (6 GB). Other computers w
 | Groq API key | [console.groq.com/keys](https://console.groq.com/keys) | Yes. There is a free plan with limits |
 | Fish Audio API key | [fish.audio](https://fish.audio/app/api-keys) | Yes, for the voice. Check their prices |
 | Fish Audio voice ID | The end of a voice page's address on fish.audio | Yes |
-| Twilio | [console.twilio.com](https://console.twilio.com) | Only for phone calls. Can cost money |
 
 ## Install
 
@@ -232,7 +231,7 @@ Each answer has **Copy** and **Replay** buttons. *Sources* and *Tools used* show
 | Screen, Panels | Movement, background, clicks through the window, which panels you see |
 | Files, Abilities | What it may read, and what it has learned |
 | Performance | How long hearing, thinking and speaking take |
-| Phone, History, Actions | Calls, saved conversations, and everything it did on your PC |
+| History, Actions | Saved conversations, and everything it did on your PC |
 
 ## If something does not work
 
@@ -274,10 +273,7 @@ Each answer has **Copy** and **Replay** buttons. *Sources* and *Tools used* show
 | [06_vision](06_vision/README.md) | Images |
 | [07_rust_app](07_rust_app/README.md) | The Windows app |
 | [08_enhancements](08_enhancements/README.md) | Every extra feature |
-| [09_exam_prep](09_exam_prep/README.md) | Demo plan and questions |
 | `service` | The local service that joins the parts |
-
-[SUBMISSION.md](SUBMISSION.md) is the short version of this page for the course.
 
 ## Tests
 
@@ -294,7 +290,6 @@ Each folder has its own tests, and its README shows the results. Some of them us
 
 - A language model can be wrong. Check important answers.
 - The wake word was trained on computer voices, so real accents can be harder for it.
-- Phone calls were only tested against a stand-in, without a real Twilio account.
 - Ultron understands and speaks English.
 - A normal answer starts after about 2 to 5 seconds.
 
