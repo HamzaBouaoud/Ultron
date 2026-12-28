@@ -79,6 +79,12 @@ flowchart LR
 `node 08_enhancements\discord\test_discord.mjs` holds a whole call with recorded questions, but without
 Discord itself: 14/14 (2026-12-28). The answer started 5.7 seconds after the last word.
 
+| On real Discord (2026-12-28) | Result |
+|---|---|
+| Signs in, joins its owner's voice channel and leaves again | Works |
+| Hears its owner and answers in a call | Not tested yet |
+| Answers written messages | Not tested yet |
+
 ## Limits
 
 - Ultron joins voice channels on a server, not private calls.

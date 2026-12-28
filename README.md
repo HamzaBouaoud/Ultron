@@ -207,6 +207,12 @@ Each answer has **Copy** and **Replay** buttons. *Sources* and *Tools used* show
 Set it up once with [the Discord guide](08_enhancements/discord/README.md). Then join a voice channel on your
 server, from your PC or phone. Ultron joins, listens only to you and answers. Your PC must be on.
 
+| In the call | What Ultron does |
+|---|---|
+| You are alone with it | It answers everything you say |
+| Other people are there | It answers only you, and only after "Hey Ultron" |
+| "Stop" / "Goodbye" | It stops speaking / it leaves the call |
+
 ### Keys that work in every program
 
 | Key | What it does |
@@ -298,6 +304,8 @@ Each folder has its own tests, and its README shows the results. Some of them us
 - A language model can be wrong. Check important answers.
 - The wake word was trained on computer voices, so real accents can be harder for it.
 - Ultron understands and speaks English.
+- On real Discord, only joining and leaving a call was tested so far. Talking was tested with recorded
+  questions, without Discord.
 - A normal answer starts after about 2 to 5 seconds.
 
 ## Credits
