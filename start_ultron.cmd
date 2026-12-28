@@ -21,4 +21,8 @@ echo Something did not start. The reason is in the storage\logs folder.
 pause
 exit /b 1
 :ready
+rem The Discord bot starts only if it was set up. See 08_enhancements\discord\README.md
+if exist 08_enhancements\discord\node_modules "%SystemRoot%\System32\findstr.exe" /r "^DISCORD_TOKEN=." .env >nul 2>nul && (
+  curl -s -m 3 -o nul http://127.0.0.1:8766 || start "Ultron on Discord - keep open" /min cmd /c "08_enhancements\discord\start_discord.cmd >storage\logs\discord.log 2>&1"
+)
 start "" "%APP%"

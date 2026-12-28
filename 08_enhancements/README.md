@@ -27,6 +27,7 @@ folders `01` to `07`.
 | Day plan and reminders | "Remind me in 1 minute to stretch" | `plan.py` |
 | Documents | "Write a PDF about volcanoes", or "Save that as a Word document" | `documents.py`, `paper.rs` |
 | Self-upgrading | "Learn to convert currencies", then "How much is 200 dollars in dirhams?" | `skills.py`, `skill_box.mjs` |
+| Calls and messages on Discord | Join a voice channel on your server. See `discord/README.md` | `discord/` |
 | Visual cards | "Where is Marrakesh?" or "Compare France and Germany" | `visuals.py`, `ui/visuals.js` |
 | Advanced reasoning | "Advanced mode", a hard question, then "standard mode" | `service/groq.py` |
 | Saved conversations | History, or Recents on the right | `history.rs` |

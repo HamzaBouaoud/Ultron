@@ -55,6 +55,7 @@ and reads your files, but only after you allow it.
 | 🗺️ | **Visual cards**: places, comparisons, weather, plans | "Compare France and Germany" |
 | 🔮 | **Mini orb.** The window becomes a small globe above all programs | Press Escape |
 | 🔁 | **Backup brain.** A local model takes over if Groq does not answer | It happens by itself |
+| 🎧 | **Discord calls.** Join a voice channel on your server, and Ultron joins you | See [the Discord guide](08_enhancements/discord/README.md) |
 | 📊 | **Performance page** with the measured time of each step | Settings, Performance |
 
 The full list, with the code behind each feature, is in
@@ -112,6 +113,7 @@ It was built and tested on one laptop with an RTX 4050 (6 GB). Other computers w
 | Groq API key | [console.groq.com/keys](https://console.groq.com/keys) | Yes. There is a free plan with limits |
 | Fish Audio API key | [fish.audio](https://fish.audio/app/api-keys) | Yes, for the voice. Check their prices |
 | Fish Audio voice ID | The end of a voice page's address on fish.audio | Yes |
+| Discord bot token | [discord.com/developers](https://discord.com/developers/applications) | Only for calls on Discord. Free |
 
 ## Install
 
@@ -199,6 +201,11 @@ cd ..\..
 3. You can also type in the box at the bottom.
 
 Each answer has **Copy** and **Replay** buttons. *Sources* and *Tools used* show where an answer came from.
+
+### Call it on Discord
+
+Set it up once with [the Discord guide](08_enhancements/discord/README.md). Then join a voice channel on your
+server, from your PC or phone. Ultron joins, listens only to you and answers. Your PC must be on.
 
 ### Keys that work in every program
 

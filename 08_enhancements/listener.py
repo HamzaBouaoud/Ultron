@@ -55,7 +55,8 @@ class SpeechDetector:
 
 
 class Listener:
-    def __init__(self):
+    def __init__(self, interrupt: float = INTERRUPT):
+        self.interrupt = interrupt
         self.lock = threading.Lock()
         self.take = ""
         self.echoes = 0
@@ -126,7 +127,7 @@ class Listener:
         if self.mode == "talking" and self.echoes < MOST_ECHOES:
             # Count clear speech. Short gaps between words do not reset the count at once.
             self.loud = self.loud + seconds if chance >= CLEAR_SPEECH else max(0.0, self.loud - seconds / 2)
-            if self.loud >= INTERRUPT:
+            if self.loud >= self.interrupt:
                 self.catch(ANY_SPEECH, already=self.loud)
                 return "speech"
             return ""

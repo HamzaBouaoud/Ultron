@@ -1,0 +1,11 @@
+{
+  "name": "ultron-discord",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "@discordjs/voice": "0.19.2",
+    "discord.js": "14.29.0",
+    "opusscript": "0.1.1"
+  }
+}

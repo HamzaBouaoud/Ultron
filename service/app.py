@@ -50,7 +50,7 @@ CACHE_SECONDS = 600
 async def lifespan(_: FastAPI):
     """Load Whisper, the listener and the document search in the background, so the first question is not slow."""
     def warm_up():
-        for name, load in (("Whisper", stt.get_model), ("listener", get_listener), ("Document search", lambda: rag.search("Ultron"))):
+        for name, load in (("Whisper", stt.get_model), ("listener", lambda: get_listener("pc")), ("Document search", lambda: rag.search("Ultron"))):
             try:
                 load()
             except Exception as problem:  # the rest of the service still works
@@ -419,35 +419,41 @@ async def body(request: Request, limit: int, too_large: str) -> bytes:
     return bytes(data)
 
 
-@lru_cache(maxsize=1)
-def get_listener() -> listener.Listener:
-    return listener.Listener()
+Place = Literal["pc", "discord"]
+
+
+@lru_cache(maxsize=2)
+def get_listener(place: Place = "pc") -> listener.Listener:
+    """The app and a Discord call can both listen, so each has its own ear."""
+    # Discord removes the echo itself, so there a shorter word such as "stop" is enough.
+    return listener.Listener(0.19) if place == "discord" else listener.Listener()
 
 
 @app.post("/listen")
-async def listen(request: Request, mode: Literal["wake", "command", "talking"], take: str):
+async def listen(request: Request, mode: Literal["wake", "command", "talking"], take: str, place: Place = "pc"):
     """A short piece of sound: 16-bit samples, 16,000 per second. Kept in memory only."""
     sound = await body(request, 2 * 1024 * 1024, "The piece of sound is too long.")
     if len(sound) % 2:
         raise HTTPException(422, "The sound is damaged.")
-    return {"event": await run_in_threadpool(lambda: get_listener().feed(mode, take, sound))}
+    return {"event": await run_in_threadpool(lambda: get_listener(place).feed(mode, take, sound))}
 
 
 class Finish(BaseModel):
     how: Literal["button", "wake", "speech"]
     speaking: str = Field(default="", max_length=8000)
+    place: Place = "pc"
 
 
 @app.post("/listen/words")
 def listen_words(finish: Finish):
     """The words so far, while the user is still speaking."""
-    return {"text": get_listener().words(finish.how, finish.speaking)}
+    return {"text": get_listener(finish.place).words(finish.how, finish.speaking)}
 
 
 @app.post("/listen/finish")
 def listen_finish(finish: Finish):
     """Turn the question that was just spoken into text."""
-    return get_listener().finish(finish.how, finish.speaking)
+    return get_listener(finish.place).finish(finish.how, finish.speaking)
 
 
 @app.post("/files/text")
