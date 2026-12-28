@@ -65,7 +65,6 @@ Needs Windows 11, Python 3.12, Node.js, Ollama and Rust with the Microsoft C++ t
 | Reminders | "Remind me in 1 minute to stretch" |
 | Documents | "Write a PDF about volcanoes" |
 | Learns abilities | "Learn to convert currencies" |
-| Phone calls (needs a Twilio account) | "Call me in 2 minutes to test" |
 | Visual cards from open data | "Compare France and Germany" |
 | Advanced reasoning | "Advanced mode", then a hard question |
 | Performance of each step | Settings, Performance |

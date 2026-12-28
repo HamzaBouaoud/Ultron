@@ -33,7 +33,6 @@ use words::Wish;
 const SERVICE: &str = "http://127.0.0.1:8765";
 const N8N: &str = "http://127.0.0.1:5678";
 const OLLAMA: &str = "http://127.0.0.1:11434";
-const AWAY: u64 = 300; // no key or mouse for 5 minutes means that nobody is at the PC
 
 struct App {
     http: Client,
@@ -389,11 +388,6 @@ async fn act(handle: AppHandle, app: State<'_, App>, id: u64, allowed: bool) -> 
         made.push(path);
         return Ok(json!({ "said": format!("I saved {name} on your desktop."), "file": made.len() - 1 }));
     }
-    if action == Action::PhoneTest {
-        let result = send(app.http.post(format!("{SERVICE}/phone/test")), "The phone", 20).await.map(|_| "I am calling your phone.".to_string());
-        guard(&app).finish(&title, who, &result);
-        return result.map(|said| json!({ "said": said }));
-    }
     let work = move || pc::on_shell_thread(move || action.run());
     let result = tauri::async_runtime::spawn_blocking(work).await.ok().flatten();
     let result = result.unwrap_or_else(|| Err("Something went wrong while I did that.".into()));
@@ -442,7 +436,7 @@ fn paper_ready(app: State<'_, App>) {
     }
 }
 
-/* ---------- New abilities and the phone ---------- */
+/* ---------- New abilities ---------- */
 
 #[tauri::command]
 async fn skills(app: State<'_, App>) -> Answer<Value> {
@@ -476,20 +470,6 @@ async fn remove_skill(app: State<'_, App>, name: String) -> Answer<()> {
     let clean: String = name.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
     send(app.http.delete(format!("{SERVICE}/skills/{clean}")), "The workshop", 5).await?;
     guard(&app).record(&format!("Remove the ability {clean}"), Who::You, "done")
-}
-
-#[tauri::command]
-async fn phone(app: State<'_, App>, away: Option<bool>) -> Answer<Value> {
-    let request = match away {
-        Some(on) => app.http.post(format!("{SERVICE}/phone/away")).json(&json!({ "on": on })),
-        None => app.http.get(format!("{SERVICE}/phone")),
-    };
-    read_json(send(request, "The phone", 5).await?, "The phone").await
-}
-
-#[tauri::command]
-fn plan_phone_test(app: State<'_, App>) -> Answer<Step> {
-    guard(&app).plan(Action::PhoneTest, Who::You)
 }
 
 #[tauri::command]
@@ -538,15 +518,9 @@ fn watch_reminders(handle: AppHandle) {
         loop {
             std::thread::sleep(Duration::from_secs(5));
             let app = handle.state::<App>();
-            let away = pc::idle_seconds() >= AWAY;
-            let stopped = guard(&app).stopped;
-            let get = app.http.get(format!("{SERVICE}/plan/due")).query(&[("away", away), ("stopped", stopped)]).timeout(Duration::from_secs(20));
+            let get = app.http.get(format!("{SERVICE}/plan/due")).timeout(Duration::from_secs(20));
             let due: Option<Value> = tauri::async_runtime::block_on(async { get.send().await.ok()?.json().await.ok() });
             if let Some(due) = due.filter(|d| d.as_array().is_some_and(|d| !d.is_empty())) {
-                for task in due.as_array().into_iter().flatten().filter(|t| t["phone"].is_string()) {
-                    let worked = task["phone"].as_str().is_some_and(|p| p.starts_with("I called"));
-                    let _ = guard(&app).record("Call your phone for a reminder", Who::You, if worked { "done" } else { "failed" });
-                }
                 if let Some(window) = handle.get_webview_window("main") {
                     let _ = window.request_user_attention(Some(UserAttentionType::Informational));
                 }
@@ -664,7 +638,7 @@ fn main() {
             permissions, revoke, save_chat, list_chats, open_chat, delete_chat, quick, suggest, open_link, act,
             list_actions, read_pc, emergency_stop, plan, change_task, page_picture,
             visual, visual_picture, visual_map, reasoning,
-            mini_orb, click_parts, keys::taken_keys, words, show_made, paper_content, paper_ready, skills, build_skill, install_skill, remove_skill, phone, plan_phone_test
+            mini_orb, click_parts, keys::taken_keys, words, show_made, paper_content, paper_ready, skills, build_skill, install_skill, remove_skill
         ])
         .run(tauri::generate_context!())
         .expect("Ultron could not start");

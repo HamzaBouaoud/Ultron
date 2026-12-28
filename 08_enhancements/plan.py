@@ -147,13 +147,13 @@ def store(tasks: list[dict]) -> None:
     temporary.replace(FILE)
 
 
-def add(title: str, due: str = "", at: datetime | None = None, timed: bool = True, remind: bool = True, call: bool = False) -> dict:
+def add(title: str, due: str = "", at: datetime | None = None, timed: bool = True, remind: bool = True) -> dict:
     with lock:
         tasks = load()
         item = {
             "id": max((t["id"] for t in tasks), default=0) + 1, "title": title, "due": due,
             "at": at.isoformat(timespec="seconds") if at else None, "timed": bool(at and timed),
-            "remind": bool(at and remind), "told": False, "state": "open", "call": call,
+            "remind": bool(at and remind), "told": False, "state": "open",
             "created": datetime.now().isoformat(timespec="seconds"),
         }
         store([*tasks, item])
@@ -173,16 +173,16 @@ def add_from_words(title: str, due: str) -> dict:
 
 
 def change(number_: int, what: str) -> dict | None:
-    """what: done, open, told, called, later (remind again in 10 minutes) or cancelled."""
+    """what: done, open, told, later (remind again in 10 minutes) or cancelled."""
     with lock:
         tasks = load()
         item = next((t for t in tasks if t["id"] == number_), None)
         if not item:
             return None
-        if what in ("told", "called"):
-            item[what] = True
+        if what == "told":
+            item["told"] = True
         elif what == "later":
-            item.update(at=(datetime.now() + timedelta(minutes=10)).isoformat(timespec="seconds"), timed=True, remind=True, told=False, state="open", called=False)
+            item.update(at=(datetime.now() + timedelta(minutes=10)).isoformat(timespec="seconds"), timed=True, remind=True, told=False, state="open")
         else:
             item["state"] = what
         store(tasks)
@@ -234,7 +234,7 @@ def listed(parts: list[str]) -> str:
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
-REMIND = re.compile(r"^(?:remind me|(?:call|phone|ring) me(?= (?:at|in|on|tomorrow|tonight|to )\b)|set (?:me )?(?:a |an )?(?:new )?(?:reminder|alarm|timer)|wake me(?: up)?)\b\s*(.*)$", re.I)
+REMIND = re.compile(r"^(?:remind me|set (?:me )?(?:a |an )?(?:new )?(?:reminder|alarm|timer)|wake me(?: up)?)\b\s*(.*)$", re.I)
 ADD = re.compile(r"^(?:add|create|save|make|note)(?: down)?(?: me)?(?: a| an)?(?: new)? (?:task|to-?do)s?\b\s*:?\s*(.+)$", re.I)
 PLAN = re.compile(r"^(?:what(?:'s| is| are)|show(?: me)?|tell me|read(?: me)?|list|do i have|what do i have)\s+(?:anything |any )?"
                   r"(?:(?:my|the|planned|on my) )?(?:(plan|agenda|schedule|day|tasks?|reminders?|to-?do(?: list)?|task list|day plan)\s*)?"
@@ -277,8 +277,7 @@ def quick(message: str, now: datetime | None = None) -> str | None:
             return f"{spoken(at, timed, now).capitalize()} has already passed. Give me a later time."
         title = title or ("Timer" if "timer" in text.lower() else "Wake up" if re.search("alarm|wake", text, re.I) else "Reminder")
         title = title[0].upper() + title[1:200]
-        phone = bool(re.match(r"(?:call|phone|ring) me\b", text, re.I) or re.search(r"\b(?:call|phone|ring) (?:me|my phone)$", text, re.I))
-        add(re.sub(r"\s*(?:and|by)? ?(?:call|phone|ring) (?:me|my phone)$", "", title, flags=re.I) or "Reminder", "", at, timed, call=phone)
+        add(title, "", at, timed)
         if not at:
             return f"Saved to your tasks: {title}."
         near = (at - now).total_seconds()
@@ -287,8 +286,6 @@ def quick(message: str, now: datetime | None = None) -> str | None:
             lead = f"in {count} {unit}{'' if count == 1 else 's'}"
         else:
             lead = spoken(at, True, now)
-        if phone:
-            return f"I will call your phone {lead}: {title}. Keep this PC on and me open."
         return f"I will remind you {lead}: {title}." if remind else f"Saved for {spoken(at, timed, now).removeprefix('on ')}: {title}."
     if (asked := PLAN.match(text)) and (asked[1] or asked[2]):
         return tell(asked[2], asked[1], now)

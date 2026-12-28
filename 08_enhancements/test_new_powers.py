@@ -1,4 +1,4 @@
-"""Checks documents, self-written abilities and phone calls, without the internet or real calls.
+"""Checks documents and self-written abilities, without the internet.
 
 Run: .venv\\Scripts\\python.exe 08_enhancements\\test_new_powers.py
 """
@@ -9,11 +9,8 @@ import xml.dom.minidom
 import zipfile
 from pathlib import Path
 
-import httpx
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import documents
-import phone
 import research
 import skills
 
@@ -89,38 +86,4 @@ WANTS = {"Learn to convert currencies": "convert currencies", "Upgrade yourself 
          "Can you learn to swim?": None, "I want to learn to cook": None, "What can you learn": None}
 for text, right in WANTS.items():
     check(text, skills.wanted(text) == right, skills.wanted(text))
-
-# ---------- Phone ----------
-phone.FILE = Path(tempfile.mkdtemp()) / "phone.json"
-KEYS = {}
-phone.key = lambda name: KEYS.get(name, "")
-sent = []
-
-
-def fake(request):
-    sent.append(httpx.QueryParams(request.content.decode()))
-    return httpx.Response(201, json={"sid": "test"})
-
-
-phone.web = type("web", (), {"client": httpx.Client(transport=httpx.MockTransport(fake)), "limit": staticmethod(lambda s: s)})
-
-
-def refused(text="x"):
-    try:
-        phone.call(text)
-    except phone.Failed as why:
-        return str(why)
-    return ""
-
-
-check("not set up", "not set up" in refused() and not sent)
-KEYS.update(TWILIO_ACCOUNT_SID="AC1", TWILIO_AUTH_TOKEN="t", TWILIO_NUMBER="+15005550006", MY_PHONE="0612345678")
-check("bad number", "country code" in refused() and not sent)
-KEYS["MY_PHONE"] = "+212 612345678"
-phone.call("Tea & <cake>")
-check("calls my phone", sent[0]["To"] == "+212612345678" and "Tea &amp; &lt;cake&gt;" in sent[0]["Twiml"], sent)
-for _ in range(phone.MOST):
-    refused()
-check("daily limit", len(sent) == phone.MOST and "10 times" in refused(), len(sent))
-check("off at first", phone.info()["away"] is False)
 print(f"{passed}/{total} passed")

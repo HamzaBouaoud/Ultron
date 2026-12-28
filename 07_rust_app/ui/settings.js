@@ -16,7 +16,6 @@ const CHOICES = {
   through: [ON_OFF, (now) => setThrough(now === "on")],
   motion: [{ full: "Full", calm: "Calm", off: "Off" }, (now) => setMotionLevel(now)],
   saving: [ON_OFF, (now) => setSaving(now === "on")],
-  "phone-away": [ON_OFF, (now) => showPhone(now === "on").catch(showProblem)],
 };
 
 /** A row of words. The one that is on is bright. */
@@ -189,7 +188,6 @@ const FILL = {
   files: () => showPermissions(),
   abilities: () => showSkills(),
   speed: () => showTimes(),
-  phone: () => showPhone(),
   history: () => showHistory(),
   actions: () => showRecord(),
 };

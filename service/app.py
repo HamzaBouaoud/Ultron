@@ -32,7 +32,6 @@ import handoff  # noqa: E402
 import images  # noqa: E402
 import listener  # noqa: E402
 import look  # noqa: E402
-import phone  # noqa: E402
 import plan  # noqa: E402
 import rag  # noqa: E402
 import research  # noqa: E402
@@ -273,8 +272,6 @@ def plan_quick(sentence: Sentence):
     if document := writer.wanted(sentence.message):
         return {"document": document}
     answer = plan.quick(sentence.message)
-    if answer and answer.startswith("I will call your phone") and phone.missing():
-        answer = answer.replace("call your phone", "remind you").replace(" Keep this PC on and me open.", " I cannot call your phone yet, because no Twilio account is set up.")
     return {"answer": answer} if answer else None
 
 
@@ -284,43 +281,9 @@ def plan_overview():
 
 
 @app.get("/plan/due")
-def plan_due(away: bool = False, stopped: bool = False):
-    """Reminders for now. If the user is away and wants it, the phone rings too, once."""
-    rows = plan.due()
-    for task in rows:
-        if stopped or task.get("called") or not (task.get("call") or (away and phone.state()["away"])):
-            continue
-        plan.change(task["id"], "called")
-        try:
-            phone.call(f"This is Ultron. You asked me to remind you: {task['title']}.")
-            task["phone"] = "I called your phone."
-        except phone.Failed as why:
-            task["phone"] = str(why)
-    return rows
-
-
-@app.get("/phone")
-def phone_info():
-    return phone.info()
-
-
-class Away(BaseModel):
-    on: bool
-
-
-@app.post("/phone/away")
-def phone_away(choice: Away):
-    phone.set_away(choice.on)
-    return phone.info()
-
-
-@app.post("/phone/test")
-def phone_test():
-    try:
-        phone.call("This is Ultron. Your phone calls are working.")
-    except phone.Failed as why:
-        raise HTTPException(502, str(why))
-    return phone.info()
+def plan_due():
+    """Reminders for now."""
+    return plan.due()
 
 
 class Document(BaseModel):

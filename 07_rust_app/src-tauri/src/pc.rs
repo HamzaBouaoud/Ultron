@@ -13,8 +13,6 @@ use windows::Win32::Media::Audio::{IMMDeviceEnumerator, MMDeviceEnumerator, eMul
 use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize};
 use windows::Win32::System::Shutdown::LockWorkStation;
 use windows::Win32::System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
-use windows::Win32::System::SystemInformation::GetTickCount;
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
 use windows::Win32::UI::Shell::{
     BHID_EnumItems, FOLDERID_AppsFolder, FOLDERID_Desktop, SHGetKnownFolderPath, IEnumShellItems, IShellDispatch, IShellItem, KF_FLAG_DEFAULT,
     SHGetKnownFolderItem, SIGDN, SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING, Shell, ShellExecuteW,
@@ -47,7 +45,6 @@ pub enum Action {
     Lock,
     /// Written by the service and saved by main.rs, because it takes a while.
     Document { kind: String, request: String, web: bool, talk: String },
-    PhoneTest,
 }
 
 const SITES: [(&str, &str); 22] = [
@@ -133,17 +130,6 @@ pub fn show_file(path: &Path, folder: bool) -> Answer<()> {
         .map_err(|_| "Windows could not open the folder.".into())
 }
 
-/// Seconds since the keyboard or mouse was last used.
-pub fn idle_seconds() -> u64 {
-    let mut last = LASTINPUTINFO { cbSize: size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
-    unsafe {
-        if !GetLastInputInfo(&mut last).as_bool() {
-            return 0;
-        }
-        u64::from(GetTickCount().wrapping_sub(last.dwTime)) / 1000
-    }
-}
-
 impl Action {
     /// Turn a wish into something this PC can do. Nothing if it does not know the name.
     pub fn from(wish: &Wish) -> Option<Action> {
@@ -188,7 +174,7 @@ impl Action {
     }
 
     pub fn can_lose_work(&self) -> bool {
-        matches!(self, Action::Close { .. } | Action::PhoneTest)
+        matches!(self, Action::Close { .. })
     }
 
     /// Short and spoken, for the permission window and the record.
@@ -210,7 +196,6 @@ impl Action {
             Action::Desktop => "Show the desktop".into(),
             Action::Lock => "Lock this PC".into(),
             Action::Document { kind, .. } => format!("Write a {} on your desktop", kind_name(kind)),
-            Action::PhoneTest => "Call your phone".into(),
         }
     }
 
@@ -219,7 +204,6 @@ impl Action {
         match self {
             Action::Site { url, .. } => url.clone(),
             Action::Document { request, .. } => request.clone(),
-            Action::PhoneTest => "Twilio may charge your account for this call.".into(),
             Action::Close { windows, .. } => windows.iter().map(|w| w.title.as_str()).collect::<Vec<_>>().join("\n"),
             _ => String::new(),
         }
@@ -252,7 +236,7 @@ impl Action {
                 unsafe { shell.MinimizeAll() }.map_err(failed)?;
                 Ok("Here is your desktop.".into())
             }
-            Action::Document { .. } | Action::PhoneTest => Err("This needs the service.".into()),
+            Action::Document { .. } => Err("This needs the service.".into()),
             Action::Lock => unsafe { LockWorkStation() }.map(|_| "Locking your PC.".into()).map_err(failed),
         }
     }

@@ -116,7 +116,7 @@
 
   <dialog id="settings" aria-labelledby="settings-title">
     <header><h2 id="settings-title">Ultron settings</h2><button id="close-settings" type="button" aria-label="Close settings" data-tip="Close"><svg viewBox="0 0 12 12"><path d="m2 2 8 8m0-8-8 8"/></svg></button></header>
-    <nav id="sections" aria-label="Sections"><button type="button" data-page="start">Start</button><button type="button" data-page="voice">Voice</button><button type="button" data-page="brain">Brain</button><button type="button" data-page="screen">Screen</button><button type="button" data-page="panels">Panels</button><button type="button" data-page="files">Files</button><button type="button" data-page="abilities">Abilities</button><button type="button" data-page="speed">Performance</button><button type="button" data-page="phone">Phone</button><button type="button" data-page="history">History</button><button type="button" data-page="actions">Actions</button><button type="button" data-page="about">About</button></nav>
+    <nav id="sections" aria-label="Sections"><button type="button" data-page="start">Start</button><button type="button" data-page="voice">Voice</button><button type="button" data-page="brain">Brain</button><button type="button" data-page="screen">Screen</button><button type="button" data-page="panels">Panels</button><button type="button" data-page="files">Files</button><button type="button" data-page="abilities">Abilities</button><button type="button" data-page="speed">Performance</button><button type="button" data-page="history">History</button><button type="button" data-page="actions">Actions</button><button type="button" data-page="about">About</button></nav>
     <div id="sheets" tabindex="-1" autofocus>
         <section id="s-start" class="sheet">
           <h3>1. Is everything ready?</h3>
@@ -181,13 +181,6 @@
           <h3>Last answers</h3>
           <ul id="time-rows" class="rows"></ul>
           <div class="choices"><button id="clear-times" type="button">Clear the numbers</button></div>
-        </section>
-        <section id="s-phone" class="sheet">
-          <h3>Phone</h3>
-          <ul class="rows">
-          <li><div>Call me for reminders<small id="phone-note">I call your phone for reminders when nobody is at this PC.</small></div><div id="phone-away" class="pick" role="group" aria-label="Call me for reminders"></div></li>
-          <li id="phone-row" hidden><div>Test call<small>Twilio may charge your account for a call.</small></div><button id="phone-test" type="button">Call me</button></li>
-          </ul>
         </section>
         <section id="s-history" class="sheet">
           <h3>History</h3>

@@ -20,7 +20,6 @@ IN_SCOPE = [  # question, section that holds the answer
     ("Can you write a Word file for me?", "Writing documents"),
     ("How do I stop everything Ultron does?", "Actions on the computer"),
     ("How can I teach it something new?", "Learning new abilities"),
-    ("Can Ultron ring my mobile?", "Phone calls"),
     ("Can Ultron be wrong?", "Accuracy"),
     ("Can it replace my doctor?", "Medical, legal and financial topics"),
     ("What if a file tells Ultron to do something?", "Instructions inside files"),

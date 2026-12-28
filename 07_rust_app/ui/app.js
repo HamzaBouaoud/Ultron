@@ -617,30 +617,6 @@ async function showSkills() {
   }) : [el("li", "", "Nothing yet.")]));
 }
 
-/* ---------- Phone ---------- */
-
-async function showPhone(away) {
-  const now = await invoke("phone", { away: away ?? null });
-  showSwitch("phone-away", now.ready && now.away);
-  for (const button of $("phone-away").children) button.disabled = !now.ready;
-  $("phone-row").hidden = !now.ready;
-  $("phone-note").textContent = now.ready
-    ? `I call your phone for reminders when nobody used this PC for 5 minutes. Today: ${now.calls_today} of ${now.most} calls.`
-    : "Not set up yet. Add your Twilio details to the .env file, as the guide in 08_enhancements shows.";
-}
-
-async function testPhone() {
-  $("settings").close();
-  try {
-    const step = await invoke("plan_phone_test");
-    const choice = await askPermission({ title: `${step.title}?`, path: "", note: step.detail, choices: [["yes", "Allow"], ["deny", "Deny"]] });
-    const result = await invoke("act", { id: step.id, allowed: choice === "yes" });
-    show(el("p", "notice", result.said));
-  } catch (problem) {
-    showProblem(problem);
-  }
-}
-
 /** The language model suggested an action, so the user always decides. */
 async function doSuggested({ action = "", target = "" }) {
   try {
@@ -695,7 +671,6 @@ async function nextReminder() {
   const task = reminders.shift();
   const box = el("article", "ultron reminder");
   const text = task.late ? `You asked me to remind you at ${task.at.slice(11, 16)}: ${task.title}.` : `Reminder: ${task.title}.`;
-  if (task.phone) show(el("p", "notice", task.phone));
   const row = el("div", "facts");
   for (const [label, change] of [["Done", "done"], ["Again in 10 minutes", "later"]]) {
     const button = el("button", "replay", label);
@@ -1179,7 +1154,6 @@ function setSaving(on) {
   showSwitch("saving", on);
 }
 $("d-type").onclick = () => $("text").focus();
-$("phone-test").onclick = testPhone;
 $("stop").onclick = async () => {
   if (!document.body.classList.contains("stopped")) return invoke("emergency_stop");
   await invoke("quick", { message: "resume", talk: "" });

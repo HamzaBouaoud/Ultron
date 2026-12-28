@@ -17,8 +17,7 @@ inside an allowed folder.
 Voice recordings are transcribed on the computer and are not kept after
 transcription. The transcript, the recent conversation and any text or image the
 user shares are sent to Groq. The text of a spoken answer is sent to Fish Audio,
-which makes the voice. When Ultron is muted, no answer is sent there. If phone calls
-are set up, the reminder's text is sent to Twilio.
+which makes the voice. When Ultron is muted, no answer is sent there.
 
 ## Saved conversations
 The questions and answers in History are stored only on this computer, without

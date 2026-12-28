@@ -39,11 +39,6 @@ Say "Remind me tomorrow at 9 to call the bank" or "What's my plan today?". Ultro
 shows a reminder at that time and says it aloud. The computer must be on and Ultron
 must be open.
 
-## Phone calls
-Ultron can call your own phone for a reminder, for example "Call me at 7 pm to leave".
-It needs your own Twilio account, which may cost money. It can only call the one
-number in the .env file, at most 10 times a day.
-
 ## Controlling the computer
 Ultron can open apps, folders and websites, close a window, change the volume, play
 or pause media, show the desktop and lock the computer.

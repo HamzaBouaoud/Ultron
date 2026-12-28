@@ -27,7 +27,6 @@ folders `01` to `07`.
 | Day plan and reminders | "Remind me in 1 minute to stretch" | `plan.py` |
 | Documents | "Write a PDF about volcanoes", or "Save that as a Word document" | `documents.py`, `paper.rs` |
 | Self-upgrading | "Learn to convert currencies", then "How much is 200 dollars in dirhams?" | `skills.py`, `skill_box.mjs` |
-| Phone calls | "Call me in 2 minutes to test" (needs Twilio, see below) | `phone.py` |
 | Visual cards | "Where is Marrakesh?" or "Compare France and Germany" | `visuals.py`, `ui/visuals.js` |
 | Advanced reasoning | "Advanced mode", a hard question, then "standard mode" | `service/groq.py` |
 | Saved conversations | History, or Recents on the right | `history.rs` |
@@ -122,20 +121,6 @@ The box (`skill_box.mjs`) is Node.js without files, programs or threads, and wit
 its environment. The function gets text and returns text. Python fetches web pages for it, only
 from the sites you allowed. Ultron cannot change its own rules or program this way.
 
-## Phone calls
-
-`phone.py` uses your own Twilio account and can only call the number in `.env`.
-
-1. Create an account at twilio.com, verify your own number and get a Twilio number. Trial
-   accounts have limits, and calls can cost money. Allow calls to your country in Twilio's
-   voice settings (geographic permissions).
-2. Put the four values in `.env`: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`
-   and `MY_PHONE`. Numbers start with + and the country code.
-3. In Settings, Phone, press "Call me" to test it.
-
-"Call me at 7 pm to leave" always calls. With "Call me for reminders" on in Settings, Phone, normal reminders
-also call when nobody used the PC for 5 minutes. The PC must be on and Ultron open.
-
 ## Safety rules and human handoff
 
 The n8n node "Safety rules" reads each message before any model does. It handles
@@ -197,9 +182,7 @@ trained without those two.
 ## Limits
 
 - Cards about people and products were not tested with the real Wikipedia, because no contact was set.
-- No real phone call was made yet, because no Twilio account was set up. The code was tested
-  against a stand-in.
-- Reminders and calls only work while the PC is on and Ultron is open.
+- Reminders only work while the PC is on and Ultron is open.
 - The judge of a new ability is also an AI, so check the test answer yourself.
 - Only computer voices were used. Real people, accents and rooms can be harder.
 - The word "stop" alone was missed in one of two app runs. The rule was then widened, but

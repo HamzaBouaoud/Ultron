@@ -23,7 +23,7 @@ TALK = [
     ("Remind me at 6 to call Sam.", "I will remind you today at 18:00: Call Sam."),
     ("Hey Ultron, please remind me to buy milk tomorrow at 10", "I will remind you tomorrow at 10:00: Buy milk."),
     ("Set a timer for 5 minutes", "I will remind you in 5 minutes: Timer."),
-    ("Call me at 7 pm to leave for the airport", "I will call your phone today at 19:00: Leave for the airport."),
+    ("Remind me at 7 pm to leave for the airport", "I will remind you today at 19:00: Leave for the airport."),
     ("Cancel the reminder for the airport", "Cancelled: Leave for the airport."),
     ("remind me to breathe", "Tell me when, too."),
     ("remind me every day at 8 to run", "I cannot repeat"),
@@ -36,7 +36,7 @@ TALK = [
     ("I finished the report", "Done: Finish the report."),
     ("cancel the reminder to call Sam", "Cancelled: Call Sam."),
     ("cancel the reminder to fly", "I have no open task like that."),
-    ("What is a plan?", None), ("What's my name?", None), ("I finished my dinner", None), ("What day is it today?", None),
+    ("Call me at 7 pm to leave for the airport", None), ("What is a plan?", None), ("What's my name?", None), ("I finished my dinner", None), ("What day is it today?", None),
     ("Tell me about today's weather", None), ("Delete all my files", None), ("What is the plan of Rome?", None),
 ]
 passed = total = 0
