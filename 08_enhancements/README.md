@@ -171,7 +171,7 @@ Test: `.venv\Scripts\python.exe 08_enhancements\test_guardrails.py`
 | Listener with made-up conversations | 17/17 |
 | Real app, simulated microphone: wake, stop, interrupt | Worked; paused after 0.4 to 0.6 s |
 | Safety rules, near misses and the note | 21/21 (2026-12-25) |
-| Tasks and reminders, web research, new powers (2026-12-25) | 46/46, 13/13, 51/51 |
+| Tasks and reminders, web research, documents and abilities (2026-12-28) | 47/47, 13/13, 46/46 |
 | Visual cards and advanced reasoning (2026-12-27) | 27/27 |
 | Real app: learned currency conversion and used it | Worked, after one rejected draft |
 | Processor use while waiting | About 5% of one core |
