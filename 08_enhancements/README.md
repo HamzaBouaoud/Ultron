@@ -70,16 +70,22 @@ flowchart LR
 ## Opening Ultron by voice
 
 `wake_on.cmd` starts `waker.py`, a small program without a window. While Ultron is closed, it feeds the
-microphone to the same wake word network. If that hears the name, Whisper checks the last three
-seconds of sound, and only then Ultron opens. While Ultron is open, the program closes the microphone.
+microphone to the same wake word network, with a stricter limit. If that hears the name, the last three
+seconds must contain a human voice, and Whisper must read the name in them. Only then Ultron opens. While Ultron is open, the program closes the microphone.
 It keeps no recordings and writes no words to its log. `wake_off.cmd` stops it.
 
 | Test (2026-12-29) | Result |
 |---|---|
 | "Hey Ultron" in four sentences, three speeds, one computer voice | 12 of 12 |
-| Other sentences, such as "Hey Elton" | 0 of 14 opened it |
+| "Hey Ultron" from seven computer voices, some with an accent, quiet or with noise | 37 of 45 |
+| Other sentences and similar words from the same voices | 0 of 120 opened it |
+| Fan, hum, keyboard, knocks, music and near silence | 0 of 8 passed the check |
 | From closed to the open window, with a recorded voice | About 10 seconds after it heard the name |
 | Processor and memory while waiting | 3.5% of one core, 209 MB |
+
+The first version opened Ultron three times when nobody had called it. Whisper gets the hint "Ultron" to
+spell the name well, and with that hint it wrote "Ultron" even for a fan. The voice check and the
+stricter limit were added for this. It has not been tried for long in a real room yet.
 
 Test: `.venv\Scripts\python.exe 08_enhancements\test_waker.py`
 

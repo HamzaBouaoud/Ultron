@@ -10,7 +10,6 @@ the wake word, Whisper checks the words before anything opens.
 import ctypes
 import os
 import queue
-import re
 import socket
 import subprocess
 import sys
@@ -28,6 +27,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "02_speech_to_text"), str(ROOT / "05_text_
 RATE = 16000
 STEP = 1280                      # 80 ms, the piece the wake word network wants
 KEEP = 3.0                       # seconds given to Whisper
+VOICE = 0.3                      # at least this many seconds of a human voice
+SURE, LONG = 0.97, 5            # stricter than while Ultron is open: this score, five pieces in a row
 AFTER = 0.4                      # a little more sound, so the word is complete
 STARTING = 150                   # seconds Ultron may need to open
 PORT = 8767                      # makes sure that only one runs, and receives "stop"
@@ -85,9 +86,12 @@ def heard(pieces, word) -> np.ndarray | None:
     """Wait for the wake word. Returns the sound around it, or None if the sound ended."""
     recent: deque = deque(maxlen=int(KEEP * RATE / STEP))
     word.reset()
+    sure = 0
     for piece in pieces:
         recent.append(piece)
-        if word.feed(piece):
+        word.feed(piece)
+        sure = sure + 1 if word.score >= SURE else 0
+        if sure == LONG:
             for _ in range(int(AFTER * RATE / STEP)):
                 if (more := next(pieces, None)) is not None:
                     recent.append(more)
@@ -105,18 +109,35 @@ def is_name(sound: np.ndarray) -> bool:
     return done.stdout.strip() == b"yes"
 
 
-def named(sound: np.ndarray) -> bool:
-    """The quick pass takes a moment. Only if it says no, the careful one looks again."""
+def write(sound: np.ndarray) -> str:
+    """Whisper without the hint "Ultron" that stt.py gives it."""
     import stt
-    from wake_name import split_wake
+    from faster_whisper.audio import pad_or_trim
+    from faster_whisper.tokenizer import Tokenizer
 
-    def says(text: str) -> bool:
-        # "Ultra" is a normal word, so it only counts as the name right after "hey".
-        plain = re.search(r"\bultra\b", text, re.I) and not re.search(r"\b(hey|hay|hi|pay)\W+ultra\b", text, re.I)
-        return split_wake(text)[0] and not plain
+    model = stt.get_model()
+    parts = model.feature_extractor(sound)
+    parts = pad_or_trim(parts, min(3000, parts.shape[-1] + 100))
+    words = Tokenizer(model.hf_tokenizer, model.model.is_multilingual, task="transcribe", language="en")
+    result = model.model.generate(model.encode(parts), [model.get_prompt(words, [], without_timestamps=True)],
+                                  beam_size=5, max_length=60, no_repeat_ngram_size=4)[0]
+    return words.decode([t for t in result.sequences_ids[0] if t < words.eot])
+
+
+def named(sound: np.ndarray) -> bool:
+    """A person must speak, and Whisper must read the name, with or without the hint.
+
+    The voice comes first: with the hint, Whisper writes "Ultron" even for a fan or for silence.
+    """
+    import stt
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+    from wake_name import is_called
 
     sound = sound.astype(np.float32) / 32768
-    return says(stt.live(sound)) or says(stt.transcribe(sound)["text"])
+    voice = get_speech_timestamps(sound, VadOptions(min_speech_duration_ms=200, speech_pad_ms=0))
+    if sum(part["end"] - part["start"] for part in voice) < VOICE * RATE:
+        return False
+    return is_called(write(sound)) or is_called(stt.live(sound), hinted=True)
 
 
 def check() -> None:
