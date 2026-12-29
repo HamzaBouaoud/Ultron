@@ -16,6 +16,7 @@ NO = ["Hey Elton, how are you?", "I watched a film about robots last night.", "T
 voice = PiperVoice.load(str(ROOT / "models" / "piper" / "en_US-ryan-high.onnx"))
 noise = np.random.default_rng(1)
 word = WakeWord()
+waker.log = lambda text: None      # the tests stay out of the real log
 passed = total = 0
 
 

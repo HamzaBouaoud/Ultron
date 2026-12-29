@@ -28,8 +28,8 @@ RATE = 16000
 STEP = 1280                      # 80 ms, the piece the wake word network wants
 KEEP = 3.0                       # seconds given to Whisper
 VOICE = 0.3                      # at least this many seconds of a human voice
-SURE, LONG = 0.97, 5            # stricter than while Ultron is open: this score, five pieces in a row
-AFTER = 0.4                      # a little more sound, so the word is complete
+ALMOST = 0.2                     # scores from here on are noted in the log, to see why it stayed closed
+AFTER = 0.7                      # a little more sound, so the word is complete
 STARTING = 150                   # seconds Ultron may need to open
 PORT = 8767                      # makes sure that only one runs, and receives "stop"
 APP = "local.ultron.assistant-sim"               # Ultron's own mark that it is open
@@ -86,12 +86,16 @@ def heard(pieces, word) -> np.ndarray | None:
     """Wait for the wake word. Returns the sound around it, or None if the sound ended."""
     recent: deque = deque(maxlen=int(KEEP * RATE / STEP))
     word.reset()
-    sure = 0
+    best = calm = 0
     for piece in pieces:
         recent.append(piece)
-        word.feed(piece)
-        sure = sure + 1 if word.score >= SURE else 0
-        if sure == LONG:
+        called = word.feed(piece)
+        best, calm = max(best, word.score), 0 if word.score >= ALMOST else calm + 1
+        if calm == 12:           # a second later
+            if best >= ALMOST:
+                log(f"Almost: the network was {best:.0%} sure.")
+            best = 0
+        if called:
             for _ in range(int(AFTER * RATE / STEP)):
                 if (more := next(pieces, None)) is not None:
                     recent.append(more)
@@ -106,7 +110,10 @@ def is_name(sound: np.ndarray) -> bool:
                           capture_output=True, timeout=60, creationflags=HIDDEN)
     if done.returncode:
         log("The check failed: " + done.stderr.decode("utf-8", "replace").strip().splitlines()[-1][:200])
-    return done.stdout.strip() == b"yes"
+    answer = done.stdout.decode().strip()
+    if answer != "yes":
+        log(f"Stayed closed: {answer or 'no answer'}.")
+    return answer == "yes"
 
 
 def write(sound: np.ndarray) -> str:
@@ -124,8 +131,8 @@ def write(sound: np.ndarray) -> str:
     return words.decode([t for t in result.sequences_ids[0] if t < words.eot])
 
 
-def named(sound: np.ndarray) -> bool:
-    """A person must speak, and Whisper must read the name, with or without the hint.
+def judge(sound: np.ndarray) -> str:
+    """"yes" if a person speaks and Whisper reads the name, with or without the hint. Else the reason.
 
     The voice comes first: with the hint, Whisper writes "Ultron" even for a fan or for silence.
     """
@@ -136,12 +143,18 @@ def named(sound: np.ndarray) -> bool:
     sound = sound.astype(np.float32) / 32768
     voice = get_speech_timestamps(sound, VadOptions(min_speech_duration_ms=200, speech_pad_ms=0))
     if sum(part["end"] - part["start"] for part in voice) < VOICE * RATE:
-        return False
-    return is_called(write(sound)) or is_called(stt.live(sound), hinted=True)
+        return "no human voice"
+    if is_called(write(sound)) or is_called(stt.live(sound), hinted=True):
+        return "yes"
+    return "a voice, but the words were not the name"
+
+
+def named(sound: np.ndarray) -> bool:
+    return judge(sound) == "yes"
 
 
 def check() -> None:
-    print("yes" if named(np.frombuffer(sys.stdin.buffer.read(), dtype="<i2")) else "no")
+    print(judge(np.frombuffer(sys.stdin.buffer.read(), dtype="<i2")))
 
 
 def make_hello() -> None:
@@ -194,7 +207,6 @@ def wait_for_name() -> None:
             if sound is None:
                 continue
             if not is_name(sound):
-                log("Something sounded like the wake word, but it was not.")
                 continue
             log("Heard the wake word. Opening Ultron.")
             threading.Thread(target=make_hello, daemon=True).start()

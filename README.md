@@ -267,7 +267,7 @@ server, from your PC or phone. Ultron joins, listens only to you and answers. Yo
 | It answers but does not speak | Check `FISH_API_KEY` and `FISH_MODEL_ID` in `.env`, and your Fish Audio balance |
 | Answers became slower or weaker | Groq's free limit may be used up. The backup brain answers until it resets |
 | "Whisper model not found" | Run `get_models.py` again |
-| "Hey Ultron" does not open it | Run `wake_on.cmd` again and read `storage\logs\waker.log` |
+| "Hey Ultron" does not open it | Teach it your voice with `teach_ultron.cmd`, or read `storage\logs\waker.log` |
 | It does not react to "Hey Ultron" while it is open | Turn on *Call me by name* and allow the microphone in Windows |
 | Cargo cannot find `link.exe` | Install the C++ part of Visual Studio Build Tools |
 
