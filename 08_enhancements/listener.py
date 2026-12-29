@@ -17,6 +17,7 @@ from faster_whisper.vad import get_assets_path
 import stt
 from denoise import clean
 from wake import STEP, WakeWord
+from wake_name import split_wake
 
 RATE = 16000
 FRAME = 512                      # the speech detector looks at 32 ms at a time
@@ -199,21 +200,6 @@ class Listener:
 
 
 STOP = re.compile(r"^\W*(?:please |okay |ok )?(?:stop\w*|stau|stob|wait|enough|quiet|be quiet|shut up|cancel)\b", re.I)
-
-# Whisper may write the name a little differently.
-WAKE = re.compile(
-    r"^.*?\b(?:hey|hay|hi|he|a|eh|ey|okay|ok)?[\s,.!]*(?:ultr[oaeiu]\w*|ul[ -]?tron\w*|altron\w*|oltron\w*|all ?tron\w*)\b[\s,.!?:;-]*",
-    re.I | re.S)
-
-
-def split_wake(text: str) -> tuple[bool, str]:
-    """("Hey Ultron, what time is it?") gives (True, "What time is it?")."""
-    found = WAKE.match(text)
-    if not found or len(found[0].split()) > 12:
-        return False, text
-    rest = text[found.end():].strip()
-    return True, rest[:1].upper() + rest[1:]
-
 
 def is_echo(text: str, speaking: str) -> bool:
     """True if the microphone only heard Ultron's own voice from the speakers."""

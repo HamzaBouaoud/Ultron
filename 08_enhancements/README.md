@@ -27,6 +27,7 @@ folders `01` to `07`.
 | Day plan and reminders | "Remind me in 1 minute to stretch" | `plan.py` |
 | Documents | "Write a PDF about volcanoes", or "Save that as a Word document" | `documents.py`, `paper.rs` |
 | Self-upgrading | "Learn to convert currencies", then "How much is 200 dollars in dirhams?" | `skills.py`, `skill_box.mjs` |
+| Opens by voice when it is closed | Run `wake_on.cmd`, close Ultron and say "Hey Ultron" | `waker.py` |
 | Calls and messages on Discord | Join a voice channel on your server. See `discord/README.md` | `discord/` |
 | Visual cards | "Where is Marrakesh?" or "Compare France and Germany" | `visuals.py`, `ui/visuals.js` |
 | Advanced reasoning | "Advanced mode", a hard question, then "standard mode" | `service/groq.py` |
@@ -65,6 +66,22 @@ flowchart LR
 - `wake.py` runs the detector. `hey_ultron.npz` is the network I trained for it.
 - `train_wake.py` makes the training speech and trains the network.
 - `listener.py` decides when to wake, stop and pause.
+
+## Opening Ultron by voice
+
+`wake_on.cmd` starts `waker.py`, a small program without a window. While Ultron is closed, it feeds the
+microphone to the same wake word network. If that hears the name, Whisper checks the last three
+seconds of sound, and only then Ultron opens. While Ultron is open, the program closes the microphone.
+It keeps no recordings and writes no words to its log. `wake_off.cmd` stops it.
+
+| Test (2026-12-29) | Result |
+|---|---|
+| "Hey Ultron" in four sentences, three speeds, one computer voice | 12 of 12 |
+| Other sentences, such as "Hey Elton" | 0 of 14 opened it |
+| From closed to the open window, with a recorded voice | About 10 seconds after it heard the name |
+| Processor and memory while waiting | 3.5% of one core, 209 MB |
+
+Test: `.venv\Scripts\python.exe 08_enhancements\test_waker.py`
 
 ## Noise cancellation
 

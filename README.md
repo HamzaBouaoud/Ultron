@@ -43,6 +43,7 @@ and reads your files, but only after you allow it.
 | | Feature | Try this |
 |---|---|---|
 | 🎙️ | **Wake word.** Its own trained "Hey Ultron" network, running on your PC | "Hey Ultron, what time is it in Tokyo?" |
+| 🌅 | **Opens by voice**, even when it is closed | Run `wake_on.cmd` once, then say "Hey Ultron" |
 | 💬 | **Natural talking.** Your words appear as you speak. It stops listening when you do, and you can interrupt it | Speak during an answer |
 | 🌍 | **Web research** with sources on screen | "Search the web for today's space news" |
 | 🖥️ | **PC control**: apps, folders, websites, volume, media, lock | "Open Calculator" |
@@ -188,10 +189,20 @@ cd ..\..
 
 ### Start and stop
 
-- **Start:** double-click `start_ultron.cmd`. It can take up to a minute.
+- **Start:** double-click `start_ultron.cmd`. The window opens in about 10 seconds, and the brain can need
+  up to a minute more.
 - **Keep the small windows open.** Three minimized windows start with Ultron: the voice service, n8n
   and Ollama, if it was not running yet. Ultron cannot answer without them.
 - **Stop:** press Alt+F4 to make the mini orb, and again to close it. Then close the small windows.
+
+### Open it with your voice
+
+Double-click `wake_on.cmd` once. From then on, **"Hey Ultron" opens Ultron even when it is closed**. The
+window appears after about 10 seconds, and the brain is ready up to a minute later. It can also start
+with Windows, if you answer Y. `wake_off.cmd` turns it all off.
+
+A small hidden program listens for the name on your PC. Nothing is saved or sent, and it lets go of the
+microphone while Ultron is open. It cannot switch on a PC that is off or asleep.
 
 ### Talk
 
@@ -256,7 +267,8 @@ server, from your PC or phone. Ultron joins, listens only to you and answers. Yo
 | It answers but does not speak | Check `FISH_API_KEY` and `FISH_MODEL_ID` in `.env`, and your Fish Audio balance |
 | Answers became slower or weaker | Groq's free limit may be used up. The backup brain answers until it resets |
 | "Whisper model not found" | Run `get_models.py` again |
-| It does not react to "Hey Ultron" | Turn on *Call me by name* and allow the microphone in Windows |
+| "Hey Ultron" does not open it | Run `wake_on.cmd` again and read `storage\logs\waker.log` |
+| It does not react to "Hey Ultron" while it is open | Turn on *Call me by name* and allow the microphone in Windows |
 | Cargo cannot find `link.exe` | Install the C++ part of Visual Studio Build Tools |
 
 ## Privacy and safety

@@ -291,6 +291,7 @@ async function openUp() {
   })());
   body.classList.remove("opening");
   await readiness;
+  if (!body.classList.contains("quiet")) return;       // you already started a conversation
   const { answer } = await briefing();
   $("greeting").textContent = answer;
   $("greeting").hidden = false;
@@ -311,7 +312,7 @@ function hideGreeting() {
 async function showReadiness() {
   const names = { service: "Voice", brain: "Brain", backup: "Backup brain" }, marks = {};
   $("ready").replaceChildren(...Object.entries(names).map(([key, name]) => (marks[key] = el("li", "", name))));
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 130; i += 1) {         // the brain needs up to a minute when it was off
     const now = await invoke("status").catch(() => ({}));
     for (const key of Object.keys(names)) marks[key].classList.toggle("yes", Boolean(now[key]));
     if (now.service && now.brain) break;

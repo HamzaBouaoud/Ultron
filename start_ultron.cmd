@@ -12,9 +12,9 @@ if not exist storage\logs mkdir storage\logs
 curl -s -m 3 -o nul http://127.0.0.1:11434/api/version || start "Ultron local model" /min cmd /c "ollama serve >storage\logs\ollama.log 2>&1"
 curl -s -m 3 -o nul http://127.0.0.1:8765/health || start "Ultron service - keep open" /min cmd /c "service\start_service.cmd >storage\logs\service.log 2>&1"
 curl -s -m 3 -o nul http://127.0.0.1:5678/healthz || start "Ultron n8n - keep open" /min cmd /c "03_n8n_workflow\start_n8n.cmd >storage\logs\n8n.log 2>&1"
-echo Starting Ultron. This can take up to a minute.
+echo Starting Ultron. The brain can need up to a minute more after the window opens.
 for /l %%i in (1,1,90) do (
-  curl -sf -m 3 -o nul http://127.0.0.1:8765/health && curl -s -m 3 http://127.0.0.1:5678/webhook/ultron | "%SystemRoot%\System32\find.exe" "POST request" >nul && goto ready
+  curl -sf -m 3 -o nul http://127.0.0.1:8765/health && goto ready
   ping -n 2 127.0.0.1 >nul
 )
 echo Something did not start. The reason is in the storage\logs folder.
