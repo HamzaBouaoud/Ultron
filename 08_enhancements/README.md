@@ -35,7 +35,7 @@ folders `01` to `07`.
 | Replay and copy | The buttons under each answer | `ui/app.js` |
 | Screen that adapts, focus and briefing | "Focus on maths for 25 minutes", "Brief me" | `ui/modes.js` |
 | See-through window | Clicks between the panels reach your desktop | `through.rs` |
-| Mini orb | Press Escape. Say "Hey Ultron" or click it to open | `mini.rs` |
+| Mini orb | Press Minimise or Escape. Say "Hey Ultron" or click it to open | `mini.rs` |
 | Everything moves | Move the mouse, type or talk. Settings, Screen, Motion | `ui/motion.js`, `ui/core.js` |
 | Panels you can close, and Activity | The X on a panel. Activity shows what Ultron really did | `ui/cockpit.js` |
 | Settings | The Settings button. Only the window and the orb stay | `ui/settings.js` |

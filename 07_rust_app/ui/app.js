@@ -1154,6 +1154,7 @@ function setSaving(on) {
   showSwitch("saving", on);
 }
 $("d-type").onclick = () => $("text").focus();
+$("minimise").onclick = makeSmall;
 $("stop").onclick = async () => {
   if (!document.body.classList.contains("stopped")) return invoke("emergency_stop");
   await invoke("quick", { message: "resume", talk: "" });

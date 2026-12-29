@@ -54,7 +54,7 @@ and reads your files, but only after you allow it.
 | 📚 | **Document search (RAG)** with sources, over the `data` folder | "Are my voice recordings kept?" |
 | 🧠 | **Learns abilities.** It writes a small program, tests it and asks you | "Learn to convert currencies" |
 | 🗺️ | **Visual cards**: places, comparisons, weather, plans | "Compare France and Germany" |
-| 🔮 | **Mini orb.** The window becomes a small globe above all programs | Press Escape |
+| 🔮 | **Mini orb.** The window becomes a small globe above all programs | Press Minimise or Escape |
 | 🔁 | **Backup brain.** A local model takes over if Groq does not answer | It happens by itself |
 | 🎧 | **Discord calls.** Join a voice channel on your server, and Ultron joins you | See [the Discord guide](08_enhancements/discord/README.md) |
 | 📊 | **Performance page** with the measured time of each step | Settings, Performance |
