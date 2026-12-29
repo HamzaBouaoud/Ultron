@@ -51,4 +51,5 @@ The user wanted one voice, so Ultron does not switch if Fish Audio fails.
 - The voice needs internet, and speaks English only here.
 - The voice was made and shared by another Fish Audio user. Its page does not say it is
   licensed. It is an imitation of a film character, so ask before publishing recordings.
-- `s3-pro-free` is the free version for testing, with fair-use limits.
+- `s3-pro-free` is the free version for testing, with fair-use limits. If it hangs, Ultron uses
+  `s2.1-pro-free`, which is also free and has the same voice.

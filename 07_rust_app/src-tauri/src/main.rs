@@ -545,6 +545,12 @@ async fn mini_orb(handle: AppHandle, on: bool) -> Answer<()> {
     Ok(())
 }
 
+/// The Close button: end the app, not the mini orb.
+#[tauri::command]
+fn quit(handle: AppHandle) {
+    handle.exit(0);
+}
+
 /// Where the window takes clicks. Without parts, everywhere.
 #[tauri::command]
 fn click_parts(parts: Option<Vec<[f64; 4]>>) {
@@ -638,7 +644,7 @@ fn main() {
             permissions, revoke, save_chat, list_chats, open_chat, delete_chat, quick, suggest, open_link, act,
             list_actions, read_pc, emergency_stop, plan, change_task, page_picture,
             visual, visual_picture, visual_map, reasoning,
-            mini_orb, click_parts, keys::taken_keys, words, show_made, paper_content, paper_ready, skills, build_skill, install_skill, remove_skill
+            mini_orb, quit, click_parts, keys::taken_keys, words, show_made, paper_content, paper_ready, skills, build_skill, install_skill, remove_skill
         ])
         .run(tauri::generate_context!())
         .expect("Ultron could not start");

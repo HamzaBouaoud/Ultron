@@ -72,7 +72,8 @@ flowchart LR
 `wake_on.cmd` starts `waker.py`, a small program without a window. While Ultron is closed, it feeds the
 microphone to the same wake word network. If that hears the name, the last three
 seconds must contain a human voice, and Whisper must read the name in them. Only then Ultron opens. While Ultron is open, the program closes the microphone.
-It keeps no recordings and writes no words to its log. `wake_off.cmd` stops it.
+It says "I am waking up." in Ultron's voice, and the greeting follows when the brain is ready. It keeps
+no recordings and writes no words to its log. `wake_off.cmd` stops it.
 
 | Test (2026-12-29) | Result |
 |---|---|

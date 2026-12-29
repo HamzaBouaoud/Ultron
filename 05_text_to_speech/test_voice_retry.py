@@ -17,6 +17,7 @@ SOUND = b"\x10\x00" * 4000
 fish.NEXT_TRY, fish.LONGEST = 0.3, 1.5      # shorter waits, so that the test is quick
 fish.key = lambda name: "test"
 passed = total = 0
+engines = []                                # the engine of every request
 
 
 def check(name, good, got=""):
@@ -31,6 +32,7 @@ def ask(*answers):
     left, lock = list(answers), Lock()
 
     def reply(request):
+        engines.append(request.headers["model"])
         with lock:
             wait, status = left.pop(0) if left else (9, 200)
         if wait >= fish.LONGEST:
@@ -64,4 +66,10 @@ check("the warning shows now", web.still_true(fish.problem, fish.failed_at))
 check("the warning goes away by itself", not web.still_true(fish.problem, time.monotonic() - web.PASSING - 1))
 got = ask((0, 402), (0, 200))
 check("no second request without credit", got[:2] == (0, 1) and web.still_true(fish.problem, 0), got)
+fish.working = 0
+engines.clear()
+ask((9, 200), (0, 200))
+ask((0, 200))
+check("the other engine helps, and is asked first next time", engines == [*fish.ENGINES, fish.ENGINES[1]], engines)
+check("only free engines", all(name.endswith("-free") for name in fish.ENGINES))
 print(f"{passed}/{total} passed")

@@ -230,12 +230,16 @@ async function tell(text, card) {
   box.append(el("p", "", text));
   if (card) box.append(card);
   show(box);
-  if (muted || !audioReady()) return;
+  if (muted || !(await audioReady())) return;
   await speakAnswer({ text }, turn, () => {});
 }
 
-/** Windows lets a page make sound only after the first click, unless the microphone is open. */
-function audioReady() { openAudio(); return audio.state === "running"; }
+/** Can Ultron be heard? Right after the start, sound needs a moment. */
+async function audioReady() {
+  openAudio();
+  await Promise.race([audio.resume(), new Promise((next) => setTimeout(next, 1500))]);
+  return audio.state === "running";
+}
 
 /* ---------- Commands for the screen ---------- */
 
@@ -297,7 +301,7 @@ async function openUp() {
   $("greeting").hidden = false;
   document.body.classList.add("greeting");           // it stands where the suggestions are, so they wait
   setTimeout(hideGreeting, 15_000);
-  if (opening === "full" && !muted && state === "idle" && body.classList.contains("quiet") && audioReady()) {
+  if (opening === "full" && !muted && await audioReady() && state === "idle" && body.classList.contains("quiet")) {
     turn += 1;
     speakAnswer({ text: answer }, turn, () => {});
   }

@@ -17,7 +17,9 @@ from service.keys import key
 from speech_text import sentences
 
 URL = os.environ.get("FISH_URL", "https://api.fish.audio/v1/tts")
-ENGINE = "s3-pro-free"  # the free tier; "s3-pro" is the same model, paid per character
+# Two free engines, with the same voice model. On 2026-12-29 the first one hung all day.
+# Spell them exactly: Fish Audio bills an unknown name as the paid "s3-pro".
+ENGINES = ("s3-pro-free", "s2.1-pro-free")
 RATE = 44100
 NEXT_TRY = 3            # seconds without sound before another request starts beside the first
 TRIES = 3
@@ -25,6 +27,7 @@ LONGEST = 30            # then Ultron gives up; normally the sound starts within
 LEVEL = 0.13            # loudness of the parts with voice
 problem = ""            # shown in the app
 failed_at = 0.0
+working = 0             # the engine that spoke last is asked first
 
 
 class Failed(Exception):
@@ -52,11 +55,11 @@ class Leveller:
         return y
 
 
-def ask(client: httpx.Client, number: int, spoken: str, news: Queue, over: Event) -> None:
+def ask(client: httpx.Client, engine: str, number: int, spoken: str, news: Queue, over: Event) -> None:
     """One request to Fish Audio. Reports its sound, its end or its failure to `news`."""
     try:
         with client.stream("POST", URL, timeout=web.limit(LONGEST),
-                           headers={"Authorization": f"Bearer {key('FISH_API_KEY')}", "model": ENGINE},
+                           headers={"Authorization": f"Bearer {key('FISH_API_KEY')}", "model": engine},
                            json={"text": spoken, "reference_id": key("FISH_MODEL_ID"), "format": "pcm", "sample_rate": RATE,
                                  "latency": "balanced", "chunk_length": 100}) as reply:
             if reply.status_code != 200:
@@ -79,9 +82,10 @@ def stream(text: str) -> Iterator[np.ndarray]:
     """Pieces of sound, 44,100 samples per second, as soon as Fish Audio has made them.
 
     Fish Audio sometimes hangs. A request that is slow is not dropped, because it may
-    still answer. Another one starts beside it, and the first with sound is used.
+    still answer. Another one starts beside it, with the other engine, and the first with
+    sound is used.
     """
-    global problem, failed_at
+    global problem, failed_at, working
     secret, voice = key("FISH_API_KEY"), key("FISH_MODEL_ID")
     if not secret or not voice:
         problem = "Fish Audio key is missing" if not secret else "Fish Audio model ID is missing"
@@ -90,14 +94,14 @@ def stream(text: str) -> Iterator[np.ndarray]:
     if not spoken:
         return
     news, overs, began = Queue(), [], time.monotonic()
-    failures, speaker, reason = 0, None, "no sound in time"
+    first, failures, speaker, reason = working, 0, None, "no sound in time"
     level, rest = Leveller(), b""
 
     def start() -> None:
         overs.append(Event())
         number = len(overs) - 1
         client = web.fresh() if number else web.client      # not the old connection again
-        Thread(target=ask, args=(client, number, spoken, news, overs[-1]), daemon=True).start()
+        Thread(target=ask, args=(client, ENGINES[(first + number) % 2], number, spoken, news, overs[-1]), daemon=True).start()
 
     start()
     try:
@@ -129,6 +133,7 @@ def stream(text: str) -> Iterator[np.ndarray]:
                 continue
             if speaker is None:
                 speaker = number
+                working = (first + number) % 2
                 for other, over in enumerate(overs):
                     if other != number:
                         over.set()

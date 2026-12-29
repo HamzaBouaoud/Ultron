@@ -193,7 +193,7 @@ cd ..\..
   up to a minute more.
 - **Keep the small windows open.** Three minimized windows start with Ultron: the voice service, n8n
   and Ollama, if it was not running yet. Ultron cannot answer without them.
-- **Stop:** press Alt+F4 to make the mini orb, and again to close it. Then close the small windows.
+- **Stop:** press Close, next to Minimise. Then close the small windows. Alt+F4 makes the mini orb first.
 
 ### Open it with your voice
 
