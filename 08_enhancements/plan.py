@@ -40,6 +40,78 @@ def number(text: str) -> int:
     return int(text) if text.isdigit() else NUMBERS[text.lower()]
 
 
+def length_of(found: re.Match) -> timedelta:
+    """The time in "in two hours and 5 minutes" or "10 minute timer"."""
+    groups = found.groups()
+    if groups[0] and "half" in groups[0].lower():
+        return timedelta(minutes=30)
+    long = len(groups) == 5                      # SPAN, not SHORT_SPAN
+    amount, half, unit = groups[1:4] if long else groups
+    seconds = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}[unit[0].lower()]
+    length = timedelta(seconds=number(amount) * seconds + (seconds / 2 if half else 0))
+    if long and groups[4]:
+        length += timedelta(minutes=number(groups[4]))
+    return length
+
+
+def date_of(found: re.Match, today: datetime) -> datetime:
+    """The next "3 March" or "March 3rd"."""
+    day, month = (found[1], found[2]) if found[1] else (found[4], found[3])
+    try:
+        date = datetime(today.year, MONTHS.index(month[:3].lower()) + 1, int(day))
+        return date if date >= today else date.replace(year=today.year + 1)
+    except ValueError:
+        raise Past("That date does not exist.")
+
+
+def day_of(name: str, today: datetime) -> datetime:
+    """The next "tomorrow" or "friday"."""
+    if name in DAYS:
+        return today + timedelta(days=(DAYS.index(name) - today.weekday()) % 7 or 7)
+    return today + timedelta(days={"today": 0, "tonight": 0, "tomorrow": 1, "day after tomorrow": 2}[name])
+
+
+def read_clock(found: re.Match) -> tuple[int, int, str]:
+    """Hour, minute, and "am", "pm" or nothing."""
+    g = found.groups()
+    half = (g[2] or "").lower().replace(".", "")
+    hour, minute = (g[0], g[1]) if g[0] else (g[3], g[4]) if g[3] else (g[6], g[7])
+    hour, minute = number(hour), int(minute or 0)
+    if hour > 23 or minute > 59 or (half and not 1 <= hour <= 12):
+        raise Past("That time does not exist.")
+    return hour, minute, half
+
+
+def at_clock(clock: re.Match, day: datetime | None, part: str | None, now: datetime) -> datetime:
+    hour, minute, half = read_clock(clock)
+    base = day or midnight(now)
+    if half:
+        hour = hour % 12 + (12 if half == "pm" else 0)
+    elif part in ("afternoon", "evening", "night", "tonight") and hour < 12:
+        hour += 12
+    elif 1 <= hour <= 12 and part != "morning":
+        # "at 6" can mean two times. Take the next one that is still to come.
+        if base == midnight(now):
+            early = base + timedelta(hours=hour % 12, minutes=minute)
+            for moment in (early, early + timedelta(hours=12)):
+                if moment > now:
+                    return moment
+            if day is None:
+                return early + timedelta(days=1)
+        elif hour < 7:
+            hour += 12
+    return coming(base + timedelta(hours=hour, minutes=minute), day, now)
+
+
+def midnight(now: datetime) -> datetime:
+    return datetime(now.year, now.month, now.day)
+
+
+def coming(moment: datetime, day: datetime | None, now: datetime) -> datetime:
+    """Without a named day, a time that has passed means tomorrow."""
+    return moment + timedelta(days=1) if moment <= now and day is None else moment
+
+
 def when(text: str, now: datetime) -> tuple[datetime | None, bool, str]:
     """The moment named in the text, whether it had a clock time, and the text without it."""
     try:
@@ -48,83 +120,28 @@ def when(text: str, now: datetime) -> tuple[datetime | None, bool, str]:
     except ValueError:
         pass
     if found := SPAN.search(text) or SHORT_SPAN.search(text):
-        groups = found.groups()
-        if groups[0] and "half" in groups[0].lower():
-            length = timedelta(minutes=30)
-        else:
-            amount, half, unit = (groups[1], groups[2], groups[3]) if len(groups) == 5 else groups
-            seconds = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}[unit[0].lower()]
-            length = timedelta(seconds=number(amount) * seconds + (seconds / 2 if half else 0))
-            if len(groups) == 5 and groups[4]:
-                length += timedelta(minutes=number(groups[4]))
-        return now + length, True, cut(text, found)
+        return now + length_of(found), True, cut(text, found)
 
-    day, part = None, None
+    today, day, part = midnight(now), None, None
     if found := DATE.search(text):
-        number_, month = (found[1], found[2]) if found[1] else (found[4], found[3])
-        month = MONTHS.index(month[:3].lower()) + 1
-        try:
-            day = datetime(now.year, month, int(number_))
-            if day.date() < now.date():
-                day = day.replace(year=now.year + 1)
-        except ValueError:
-            raise Past("That date does not exist.")
+        day = date_of(found, today)
         text = cut(text, found)
     elif found := NAMED_DAY.search(text):
-        name, part = found[1].lower(), (found[2] or "").lower() or None
-        if name == "tonight":
-            name, part = "today", "tonight"
-        if name in DAYS:
-            ahead = (DAYS.index(name) - now.weekday()) % 7 or 7
-        else:
-            ahead = {"today": 0, "tomorrow": 1, "day after tomorrow": 2}[name]
-        day = datetime(now.year, now.month, now.day) + timedelta(days=ahead)
+        name = found[1].lower()
+        day, part = day_of(name, today), "tonight" if name == "tonight" else (found[2] or "").lower() or None
         text = cut(text, found)
-    clock = CLOCK.search(text)
-    if clock:
+    if clock := CLOCK.search(text):
         text = cut(text, clock)
     if found := PART.search(text):
         part = found[1].lower()
         text = cut(text, found)
 
     if clock:
-        g = clock.groups()
-        half = (g[2] or "").lower().replace(".", "")
-        if g[0]:
-            hour, minute = int(g[0]), int(g[1] or 0)
-        elif g[3]:
-            hour, minute = number(g[3]), int(g[4] or 0)
-        else:
-            hour, minute = int(g[6]), int(g[7])
-        if hour > 23 or minute > 59 or (half and not 1 <= hour <= 12):
-            raise Past("That time does not exist.")
-        if half:
-            hour = hour % 12 + (12 if half == "pm" else 0)
-        elif part in ("afternoon", "evening", "night", "tonight") and hour < 12:
-            hour += 12
-        elif 1 <= hour <= 12 and part != "morning":
-            # "at 6" can mean two times. Take the next one that is still to come.
-            base = day or datetime(now.year, now.month, now.day)
-            if base.date() == now.date():
-                options = [base + timedelta(hours=h, minutes=minute) for h in (hour % 12, hour % 12 + 12)]
-                later = [o for o in options if o > now]
-                if later:
-                    return later[0], True, text
-                if day is None:
-                    return options[0] + timedelta(days=1), True, text
-            elif hour < 7:
-                hour += 12
-        moment = (day or datetime(now.year, now.month, now.day)) + timedelta(hours=hour, minutes=minute)
-        if moment <= now and day is None:
-            moment += timedelta(days=1)
-        return moment, True, text
+        return at_clock(clock, day, part, now), True, text
     if part == "midnight":
-        return (day or datetime(now.year, now.month, now.day)) + timedelta(days=1), True, text
+        return (day or today) + timedelta(days=1), True, text
     if part:
-        moment = (day or datetime(now.year, now.month, now.day)) + timedelta(hours=PARTS[part])
-        if moment <= now and day is None:
-            moment += timedelta(days=1)
-        return moment, True, text
+        return coming((day or today) + timedelta(hours=PARTS[part]), day, now), True, text
     if day:
         return day + timedelta(hours=MORNING), False, text
     return None, False, text
@@ -243,6 +260,8 @@ DONE = re.compile(r"^(?:i(?:'ve| have)? (?:finished|completed|done|did)|mark|che
 CANCEL = re.compile(r"^(?:cancel|delete|remove|forget)\s+(?:the |my )?(?:(?:reminder|task|alarm|timer|to-?do)\b\s*(?:to|for|about|called)?\s*(.*)|(.+?)\s+(?:reminder|task))$", re.I)
 REPEAT = re.compile(r"\b(every|each)\s+(day|week|month|morning|evening|night|hour|" + "|".join(DAYS) + r")|\b(daily|weekly)\b", re.I)
 POLITE = re.compile(r"^(?:(?:hey|ok|okay|ultron|please|can you|could you|would you)[\s,]+)+|[\s,]+(?:please|ultron|thanks)$", re.I)
+# Small words left around the title, once the time is taken out.
+EXTRA = re.compile(r"^(?:(?:to|that|about|for|called|me|i (?:have|need) to)\b[\s:,]*)+|[\s,:]+$|\s+(?:to|at|on|by|for)$", re.I)
 SMALL = {"the", "a", "an", "to", "my", "for", "of", "at", "task", "reminder"}
 
 
@@ -250,6 +269,44 @@ def match(words: str, tasks: list[dict]) -> list[dict]:
     """The open tasks that contain all the important words."""
     wanted = set(re.findall(r"\w+", words.lower())) - SMALL
     return [t for t in tasks if wanted and wanted <= set(re.findall(r"\w+", t["title"].lower()))]
+
+
+def save(text: str, words: str, remind: bool, now: datetime) -> str | None:
+    """Add a reminder or a task from its words, and say so."""
+    if REPEAT.search(text):
+        return "I cannot repeat a reminder yet. Give me one time, and I will remind you once."
+    try:
+        at, timed, title = when(words, now)
+    except Past as why:
+        return str(why)
+    title = EXTRA.sub("", title.strip(" ,:")).strip()
+    if remind and not at:
+        return "Tell me when, too. For example: remind me at 6 to call Sam."
+    if not remind and not title:
+        return None
+    if at and at <= now:
+        return f"{spoken(at, timed, now).capitalize()} has already passed. Give me a later time."
+    title = title or ("Timer" if "timer" in text.lower() else "Wake up" if re.search("alarm|wake", text, re.I) else "Reminder")
+    title = title[0].upper() + title[1:200]
+    add(title, "", at, timed)
+    if not at:
+        return f"Saved to your tasks: {title}."
+    if not remind:
+        return f"Saved for {spoken(at, timed, now).removeprefix('on ')}: {title}."
+    left = (at - now).total_seconds()
+    lead = spoken(at, True, now)
+    if left < 3600 and SPAN.search(text) or SHORT_SPAN.search(words):
+        count, unit = (round(left / 60), "minute") if left >= 60 else (round(left), "second")
+        lead = f"in {count} {unit}{'' if count == 1 else 's'}"
+    return f"I will remind you {lead}: {title}."
+
+
+def close(hits: list[dict], status: str, none: str | None) -> str | None:
+    """Mark the one task that was meant, or ask which one."""
+    if len(hits) == 1:
+        change(hits[0]["id"], status)
+        return f"{status.capitalize()}: {hits[0]['title']}."
+    return f"Which one do you mean: {listed([t['title'] for t in hits[:4]])}?" if hits else none
 
 
 def quick(message: str, now: datetime | None = None) -> str | None:
@@ -260,48 +317,18 @@ def quick(message: str, now: datetime | None = None) -> str | None:
         text = shorter
     if len(text) > 250:
         return None
-    remind, new = REMIND.match(text), ADD.match(text)
-    if remind or new:
-        if REPEAT.search(text):
-            return "I cannot repeat a reminder yet. Give me one time, and I will remind you once."
-        try:
-            at, timed, title = when((remind or new)[1], now)
-        except Past as why:
-            return str(why)
-        title = re.sub(r"^(?:(?:to|that|about|for|called|me|i (?:have|need) to)\b[\s:,]*)+|[\s,:]+$|\s+(?:to|at|on|by|for)$", "", title.strip(" ,:"), flags=re.I).strip()
-        if remind and not at:
-            return "Tell me when, too. For example: remind me at 6 to call Sam."
-        if new and not title:
-            return None
-        if at and at <= now:
-            return f"{spoken(at, timed, now).capitalize()} has already passed. Give me a later time."
-        title = title or ("Timer" if "timer" in text.lower() else "Wake up" if re.search("alarm|wake", text, re.I) else "Reminder")
-        title = title[0].upper() + title[1:200]
-        add(title, "", at, timed)
-        if not at:
-            return f"Saved to your tasks: {title}."
-        near = (at - now).total_seconds()
-        if near < 3600 and SPAN.search(text) or SHORT_SPAN.search((remind or new)[1]):
-            count, unit = (round(near / 60), "minute") if near >= 60 else (round(near), "second")
-            lead = f"in {count} {unit}{'' if count == 1 else 's'}"
-        else:
-            lead = spoken(at, True, now)
-        return f"I will remind you {lead}: {title}." if remind else f"Saved for {spoken(at, timed, now).removeprefix('on ')}: {title}."
+    if found := REMIND.match(text):
+        return save(text, found[1], True, now)
+    if found := ADD.match(text):
+        return save(text, found[1], False, now)
     if (asked := PLAN.match(text)) and (asked[1] or asked[2]):
         return tell(asked[2], asked[1], now)
     tasks = [t for t in load() if is_open(t)]
     if found := DONE.match(text):
-        hits = match(found[1], tasks)
-        if len(hits) == 1:
-            change(hits[0]["id"], "done")
-            return f"Done: {hits[0]['title']}."
-        return f"Which one do you mean: {listed([t['title'] for t in hits[:4]])}?" if hits else None
+        return close(match(found[1], tasks), "done", None)
     if found := CANCEL.match(text):
-        hits = match(found[1] or found[2] or "", tasks) if (found[1] or found[2]) else tasks[-1:]
-        if len(hits) == 1:
-            change(hits[0]["id"], "cancelled")
-            return f"Cancelled: {hits[0]['title']}."
-        return f"Which one do you mean: {listed([t['title'] for t in hits[:4]])}?" if hits else "I have no open task like that."
+        words = found[1] or found[2]
+        return close(match(words, tasks) if words else tasks[-1:], "cancelled", "I have no open task like that.")
     return None
 
 

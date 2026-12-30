@@ -5,7 +5,6 @@ It listens on 127.0.0.1 only, so other computers cannot reach it.
 """
 import asyncio
 import base64
-import os
 import sys
 import threading
 import time

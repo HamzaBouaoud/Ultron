@@ -1,8 +1,0 @@
-{
-  "name": "ultron",
-  "private": true,
-  "version": "0.1.0",
-  "devDependencies": {
-    "@tauri-apps/cli": "^2.13.1"
-  }
-}
