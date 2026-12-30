@@ -545,16 +545,39 @@ async fn mini_orb(handle: AppHandle, on: bool) -> Answer<()> {
     Ok(())
 }
 
-/// The Close button: end the app, not the mini orb.
+/// The Close button: end the app, not the mini orb, and all programs that it needed. Only the
+/// "Hey Ultron" listener stays, so that Ultron can be opened again by voice.
 #[tauri::command]
 fn quit(handle: AppHandle) {
+    run_hidden("stop_ultron.cmd", &[]);
     handle.exit(0);
+}
+
+/// Run one of the .cmd files of the project folder, without a window.
+fn run_hidden(file: &str, words: &[&str]) {
+    use std::os::windows::process::CommandExt;
+    const NO_WINDOW: u32 = 0x0800_0000;
+    if let Some(project) = window_data_folder().and_then(|folder| Some(folder.parent()?.parent()?.to_path_buf())) {
+        let _ = std::process::Command::new("cmd").arg("/c").arg(project.join(file)).args(words).creation_flags(NO_WINDOW).spawn();
+    }
 }
 
 /// Where the window takes clicks. Without parts, everywhere.
 #[tauri::command]
 fn click_parts(parts: Option<Vec<[f64; 4]>>) {
     through::set(parts);
+}
+
+/// The 3D head that Ultron shows while he talks: the first .glb file in the storage folder. It stays on this PC.
+#[tauri::command]
+async fn face() -> Answer<Response> {
+    let window = window_data_folder().ok_or("The project folder was not found.")?;
+    let storage = window.parent().ok_or("The storage folder was not found.")?;
+    let mut models: Vec<PathBuf> = std::fs::read_dir(storage).map_err(|_| "The storage folder was not found.")?
+        .flatten().map(|file| file.path()).filter(|path| path.extension().is_some_and(|end| end == "glb")).collect();
+    models.sort();
+    let model = models.first().ok_or("There is no 3D head.")?;
+    Ok(Response::new(std::fs::read(model).map_err(|_| "The 3D head could not be read.")?))
 }
 
 /// A picture card with verified facts for this question, or an empty object.
@@ -626,6 +649,10 @@ fn main() {
         })
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            // Opened by a double-click: start the service, n8n, the local model and Discord too.
+            if !cfg!(debug_assertions) && std::env::var_os("ULTRON_PROGRAMS").is_none() {
+                run_hidden("start_ultron.cmd", &["hidden"]);
+            }
             let config = &app.config().app.windows[0];
             let mut window = WebviewWindowBuilder::from_config(app.handle(), config)?;
             if let Some(folder) = window_data_folder() {
@@ -643,7 +670,7 @@ fn main() {
             status, hear, heard, ask, save_note, speak, hush, choose, decide, read_item, image, find,
             permissions, revoke, save_chat, list_chats, open_chat, delete_chat, quick, suggest, open_link, act,
             list_actions, read_pc, emergency_stop, plan, change_task, page_picture,
-            visual, visual_picture, visual_map, reasoning,
+            face, visual, visual_picture, visual_map, reasoning,
             mini_orb, quit, click_parts, keys::taken_keys, words, show_made, paper_content, paper_ready, skills, build_skill, install_skill, remove_skill
         ])
         .run(tauri::generate_context!())

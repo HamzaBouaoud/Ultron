@@ -14,6 +14,7 @@ const CHOICES = {
   adaptive: [ON_OFF, (now) => setAdaptive(now === "on")],
   shade: [{ clear: "Clear", soft: "Soft", dark: "Dark", solid: "Solid" }, (now) => setShade(now)],
   through: [ON_OFF, (now) => setThrough(now === "on")],
+  "face-on": [ON_OFF, (now) => setFace(now === "on")],
   motion: [{ full: "Full", calm: "Calm", off: "Off" }, (now) => setMotionLevel(now)],
   saving: [ON_OFF, (now) => setSaving(now === "on")],
 };

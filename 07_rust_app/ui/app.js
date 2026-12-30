@@ -1071,9 +1071,10 @@ function mood(time) {
   const asking = document.querySelector("dialog[open]:not(#settings)");
   const thinking = state === "thinking" || state === "hearing";
   const level = loudness();
+  const { x, y, zoom } = place(), behind = document.body.classList.contains("face");
   return {
-    ...place(),
-    busy: state !== "idle",
+    x, y: behind ? y * 0.92 : y, zoom: behind ? Math.min(zoom * 0.36, 0.1) : zoom,       // only its glow, behind the head
+    busy: state !== "idle" && !behind,
     still: document.body.classList.contains("still"),
     open: asking ? 0 : { idle: 0.10, listening: 0.95, hearing: 0.35, thinking: 0.30, speaking: 0.45 + level * 0.5 }[state],
     resting: mode === "ambient",
@@ -1082,6 +1083,34 @@ function mood(time) {
     heat: asking ? 0 : state === "idle" ? 0.25 : 1,
     spin: asking ? 0.2 : thinking ? 1.7 : (state === "idle" ? 0.45 : 0.75) + extraSpin(),
   };
+}
+
+/* ---------- The face ---------- */
+
+let faceOn = localStorage.getItem("face") !== "off";
+let faceReady = false, faceUntil = 0;
+
+/** Tells the face (face.js) whether to show, and what the mouth does. */
+function talkingFace(time) {
+  if (state === "speaking") faceUntil = time + 450;           // stay a moment after the last word
+  const on = faceReady && faceOn && !small && !$("settings").open && time < faceUntil;
+  document.body.classList.toggle("face", on);
+  const mouth = on && state === "speaking" && meter ? mouthShape(meter) : { open: 0, wide: 0, round: 0 };
+  return { on, still: document.body.classList.contains("still"), mouth };
+}
+
+function setFace(on) {
+  faceOn = on;
+  showSwitch("face-on", on);
+  localStorage.setItem("face", on ? "on" : "off");
+}
+
+async function loadFace() {
+  setFace(faceOn);
+  try {
+    faceReady = await startFace($("face"), await invoke("face"), talkingFace);
+  } catch (problem) { console.warn("No face:", problem); }      // the globe stays
+  if (!faceReady) $("face-note").textContent = "Needs a 3D head (.glb) in the storage folder. Until then you see the globe.";
 }
 
 /** Large in the middle at first, then small above the conversation. */
@@ -1198,3 +1227,4 @@ onEvent("reminders", ({ payload }) => takeReminders(payload));
 setInterval(nextReminder, 1000);        // one that had to wait for a quiet moment
 startModes();
 startCore($("orb"), mood);
+loadFace();

@@ -6,6 +6,7 @@
   <title>Ultron</title>
   <link rel="stylesheet" href="style.css">
   <script src="core.js" defer></script>
+  <script src="face.js" defer></script>
   <script src="cockpit.js" defer></script>
   <script src="visuals.js" defer></script>
   <script src="modes.js" defer></script>
@@ -16,6 +17,7 @@
 <body data-state="idle" class="quiet">
   <canvas id="orb" aria-hidden="true"></canvas>
   <canvas id="frame" aria-hidden="true"></canvas>
+  <canvas id="face" aria-hidden="true"></canvas>
   <div id="aura" aria-hidden="true"></div>
   <div id="sweep" aria-hidden="true"></div>
   <button id="mini-orb" type="button" aria-label="Open Ultron" data-tip="Say &quot;Hey Ultron&quot; or click"></button>
@@ -153,6 +155,7 @@
           <h3>Screen</h3>
           <ul class="rows">
           <li><div>Motion<small>Full: everything moves. Calm: only the globe.</small></div><div id="motion" class="pick" role="group" aria-label="Motion"></div></li>
+          <li><div>Face when talking<small id="face-note">You see my face while I speak. Then the globe comes back.</small></div><div id="face-on" class="pick" role="group" aria-label="Face when talking"></div></li>
           <li><div>Background<small>How much of your desktop you see behind me.</small></div><div id="shade" class="pick" role="group" aria-label="Background"></div></li>
           <li><div>Click through<small>Between my parts, clicks reach your desktop.</small></div><div id="through" class="pick" role="group" aria-label="Click through"></div></li>
           <li><div>Adaptive screen<small>Shows only what you need now, and rests after 90 seconds.</small></div><div id="adaptive" class="pick" role="group" aria-label="Adaptive screen"></div></li>

@@ -8,13 +8,13 @@ while you use another window, and none when the window is minimized.
 
 ## Start it
 
-Double-click `start_ultron.cmd` in the project folder. It starts Ollama, the service
-and n8n if needed, then opens the app.
+Double-click `Ultron.exe` in the project folder. It opens the app and starts Ollama, the
+service, n8n and Discord if needed. The Close button stops them again.
 
 To build the app again after a change:
 
 ```powershell
-. D:\Ultron\tools\env.ps1; Set-Location D:\Ultron\07_rust_app\src-tauri; cargo build --release --features tauri/custom-protocol
+D:\Ultron\build_exe.cmd
 ```
 
 To run the permission tests, use `cargo test` in the same folder.
@@ -31,6 +31,7 @@ To run the permission tests, use `cargo test` in the same folder.
 | `src-tauri/src/paper.rs`, `ui/paper.*` | Prints a document as a PDF |
 | `src-tauri/src/mini.rs` | Turns the window into the mini orb and back |
 | `src-tauri/src/through.rs` | Lets clicks between the panels reach the desktop |
+| `ui/face.js` | The face that you see while Ultron talks |
 | `ui/motion.js` | The movement of everything around the globe |
 | `src-tauri/src/keys.rs` | The keys that work in every program |
 | `ui/settings.js` | The settings window |

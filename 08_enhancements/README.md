@@ -27,6 +27,7 @@ folders `01` to `07`.
 | Day plan and reminders | "Remind me in 1 minute to stretch" | `plan.py` |
 | Documents | "Write a PDF about volcanoes", or "Save that as a Word document" | `documents.py`, `paper.rs` |
 | Self-upgrading | "Learn to convert currencies", then "How much is 200 dollars in dirhams?" | `skills.py`, `skill_box.mjs` |
+| Close stops everything | Press Close. Only the "Hey Ultron" listener stays | `stop_ultron.cmd`, `service/stop_all.ps1` |
 | Opens by voice when it is closed | Run `wake_on.cmd`, close Ultron and say "Hey Ultron" | `waker.py` |
 | Calls and messages on Discord | Join a voice channel on your server. See `discord/README.md` | `discord/` |
 | Visual cards | "Where is Marrakesh?" or "Compare France and Germany" | `visuals.py`, `ui/visuals.js` |
@@ -36,6 +37,7 @@ folders `01` to `07`.
 | Screen that adapts, focus and briefing | "Focus on maths for 25 minutes", "Brief me" | `ui/modes.js` |
 | See-through window | Clicks between the panels reach your desktop | `through.rs` |
 | Mini orb | Press Minimise or Escape. Say "Hey Ultron" or click it to open | `mini.rs` |
+| His face while he talks | Ask something and watch the mouth. Settings, Screen, Face when talking | `ui/face.js` |
 | Everything moves | Move the mouse, type or talk. Settings, Screen, Motion | `ui/motion.js`, `ui/core.js` |
 | Panels you can close, and Activity | The X on a panel. Activity shows what Ultron really did | `ui/cockpit.js` |
 | Settings | The Settings button. Only the window and the orb stay | `ui/settings.js` |
@@ -93,6 +95,29 @@ for several minutes. The recordings stay in `storage/my_voice` on this PC. The o
 the new one is not at least as good. If it stays closed, `storage\logs\waker.log` says why.
 
 Test: `.venv\Scripts\python.exe 08_enhancements\test_waker.py`
+
+## The talking face
+
+While Ultron speaks, a 3D head takes the place of the globe. The mouth follows the voice.
+
+1. Put a 3D head as a `.glb` file in the `storage` folder. This one is
+   ["ultron prime"](https://sketchfab.com/3d-models/ultron-prime-293bef434c7a4210bf5246c4f90a4dee),
+   uploaded to Sketchfab by "photon (that one larry)". Ultron belongs to Marvel.
+2. Open Ultron and ask something. Settings, Screen, **Face when talking** switches it off.
+
+How it works, all in `07_rust_app/ui/face.js`:
+
+- **Bones.** The model has bones for the jaw, the lips, the corners of the mouth, the eyes and
+  the eyelids. A bone that moves takes the surface around it along.
+- **Mouth.** About 48 times a second the app measures the sound that is playing. Loud sound
+  opens the jaw, clear sounds such as "ee" make the mouth wide, dark sounds such as "oo" make
+  it round, and for "s" the teeth stay almost closed.
+- **Life.** The head turns, the eyes look around and blink, and the red lights glow with the voice.
+- **Metal.** The graphics card works out what each point of the metal would mirror in a room
+  with three lamps. Only the head and shoulders are drawn, and only while he talks.
+
+The model stays on this PC and is not on GitHub. Without it, Ultron shows the globe. For
+another model, change the names in `BONES`; the colours of the parts fit this one.
 
 ## Noise cancellation
 

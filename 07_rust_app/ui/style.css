@@ -22,6 +22,11 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #orb { position: fixed; inset: 0; width: 100%; height: 100%; }
 #frame { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* The face stands large in the middle, behind the text. The clock makes room for it. */
+#face { position: fixed; left: 50%; top: 4vh; height: 76vh; width: min(100vw, 1080px, 108vh); translate: -50% 0; pointer-events: none; }
+body.face :is(#state, #mic-label, .clock) { opacity: 0; }
+body.face:not(.quiet) .log { top: 53vh; }
+body:not(.quiet) #face { mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .38) 76%); }       /* the answer has to be easy to read */
 
 button { font: inherit; font-size: 15px; color: var(--quiet); background: none; border: 0; padding: 6px 10px; cursor: pointer; white-space: nowrap; transition: color .15s, text-shadow .15s; }
 button:hover { color: var(--light); text-shadow: 0 0 14px var(--core); }
@@ -251,7 +256,7 @@ body:not(.quiet) .hello { display: none; }
 /* Modes: one at a time. A panel that is not needed now steps back. */
 #mode-chip { left: calc(200px + var(--side) * .52); color: var(--ember); }
 .fixed #mode-chip { display: none; }
-.side, .dock, #composer, .log, .chip, #frame { transition: opacity .55s; }
+.side, .dock, #composer, .log, .chip, #frame { transition: opacity .55s, top .45s; }
 body:is([data-mode=conversation], [data-mode=knowledge], [data-mode=research], [data-mode=focus]):not(.fixed) :is(#p-cores, #p-storage) { display: none; }
 body[data-mode=execution]:not(.fixed) :is(#p-recents, #p-cores, #p-storage) { display: none; }
 body[data-mode=focus]:not(.fixed) :is(#p-recents, #p-system, #p-activity) { display: none; }

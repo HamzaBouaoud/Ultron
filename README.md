@@ -54,6 +54,7 @@ and reads your files, but only after you allow it.
 | 📚 | **Document search (RAG)** with sources, over the `data` folder | "Are my voice recordings kept?" |
 | 🧠 | **Learns abilities.** It writes a small program, tests it and asks you | "Learn to convert currencies" |
 | 🗺️ | **Visual cards**: places, comparisons, weather, plans | "Compare France and Germany" |
+| 🗣️ | **Talking face.** While Ultron speaks you see his face, and the mouth follows the voice. It needs a 3D model, see [the bonus guide](08_enhancements/README.md#the-talking-face) | Ask something |
 | 🔮 | **Mini orb.** The window becomes a small globe above all programs | Press Minimise or Escape |
 | 🔁 | **Backup brain.** A local model takes over if Groq does not answer | It happens by itself |
 | 🎧 | **Discord calls.** Join a voice channel on your server, and Ultron joins you | See [the Discord guide](08_enhancements/discord/README.md) |
@@ -174,26 +175,28 @@ Fill in `GROQ_API_KEY`, `FISH_API_KEY` and `FISH_MODEL_ID`, then save. Leave the
 **8. Build the app.** The first time takes several minutes.
 
 ```powershell
-cd 07_rust_app\src-tauri
-cargo build --release --features tauri/custom-protocol
-cd ..\..
+.\build_exe.cmd
 ```
+
+This makes `Ultron.exe` in the project folder. Leave it there: it needs the other files.
 
 **9. Start Ultron**
 
 ```powershell
-.\start_ultron.cmd
+.\Ultron.exe
 ```
 
 ## How to use
 
 ### Start and stop
 
-- **Start:** double-click `start_ultron.cmd`. The window opens in about 10 seconds, and the brain can need
+- **Start:** double-click `Ultron.exe`. It also starts the service, n8n, the local model and Discord,
+  without extra windows. `start_ultron.cmd` does the same and shows them. The brain can need
   up to a minute more.
 - **Keep the small windows open.** Three minimized windows start with Ultron: the voice service, n8n
   and Ollama, if it was not running yet. Ultron cannot answer without them.
-- **Stop:** press Close, next to Minimise. Then close the small windows. Alt+F4 makes the mini orb first.
+- **Stop:** press Close, next to Minimise. It also stops the service, n8n, the local model and Discord.
+  Only the "Hey Ultron" listener stays on. Alt+F4 makes the mini orb first. Without the app, run `stop_ultron.cmd`.
 
 ### Open it with your voice
 
